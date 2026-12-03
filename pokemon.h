@@ -73,6 +73,9 @@ typedef struct
 } RoundLog;
 //Function prototypes
 void initializeTypes(Type Types[]);
+int findTypeIndex(Type Types[], char name[]);
+Move *initializeMoves(Type Types[], int *moveCount);
+Pokemon *initializePokemons(Type Types[], Move Moves[], int moveCount, int *pokemonCount);
 
 #endif
 
