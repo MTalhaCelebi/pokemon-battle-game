@@ -18,7 +18,7 @@ typedef struct {
 } TypeEffect;
 
 // A type and its effects against all other types (18 + None) 
-//18 + none because some pokemons have 1 effects such as charmander(only fire) his multplier will be 1(none)
+//18 + none because some pokemons have 1 type such as charmander(only fire) his multplier will be 1(none)
 typedef struct {
     char atkName[NAME_LEN];
     TypeEffect effects[EFFECT_COUNT];
@@ -31,7 +31,7 @@ typedef enum {
 // a move that pokemon can use 
 typedef struct {
    char name[NAME_LEN];
-   Type type;
+   Type Type;
    Category category;
    float power; 
    int range;
@@ -43,6 +43,34 @@ typedef struct
    int y;
 }Position;
 
+/* A Pokemon with its stats, types and moves */
+typedef struct  
+{
+    char name [NAME_LEN];
+    Type Type[2];
+    int maxHP;
+    int currentHP;
+    int attack;
+    int defense;
+    int spAtk;
+    int spDef;
+    int speed;
+    Move moves[MOVE_COUNT_PER_POKEMON];
+}Pokemon;
+// player with six pokemon team 
+typedef struct
+{
+    char name[NAME_LEN];
+    Pokemon Pokemons[TEAM_SIZE];
+    int currentIndex;
+    Position position;
+}Player;
+// short record of one round
+typedef struct
+{
+    int roundNumber;
+    char summary[SUMMARY_LEN];
+} Roundlog;
 
 #endif
 
