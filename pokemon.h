@@ -43,7 +43,7 @@ typedef struct
    int y;
 }Position;
 
-/* A Pokemon with its stats, types and moves */
+// A Pokemon with its stats, types and moves 
 typedef struct  
 {
     char name [NAME_LEN];
@@ -76,6 +76,10 @@ void initializeTypes(Type Types[]);
 int findTypeIndex(Type Types[], char name[]);
 Move *initializeMoves(Type Types[], int *moveCount);
 Pokemon *initializePokemons(Type Types[], Move Moves[], int moveCount, int *pokemonCount);
+
+void initializePlayer(Player *player, char name[], Pokemon Pokemons[], int pokemonCount, int x, int y);
+void initialize(Type Types[], Move **Moves, int *moveCount, Pokemon **Pokemons,
+                int *pokemonCount, Player *Player1, Player *Player2);
 
 #endif
 

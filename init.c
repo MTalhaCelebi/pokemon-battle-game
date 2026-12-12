@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "pokemon.h"
 
 void initializeTypes(Type Types[])
@@ -190,4 +191,41 @@ Move *initializeMoves(Type Types[], int *moveCount)
     fclose(fp);
 
     return Pokemons;
+}
+// Gives a player six random and unique Pokemons and places it on the board 
+void initializePlayer(Player *player, char name[], Pokemon Pokemons[], int pokemonCount, int x, int y)
+{
+    strcpy(player->name, name);
+
+    for (int i = 0; i < TEAM_SIZE; i++) {
+        int index;
+        int duplicate;
+        do {
+            index = rand() % pokemonCount;
+            duplicate = 0;
+            for (int k = 0; k < i; k++) {
+                if (strcmp(player->Pokemons[k].name, Pokemons[index].name) == 0) {
+                    duplicate = 1;
+                }
+            }
+        } while (duplicate);
+        player->Pokemons[i] = Pokemons[index];
+    }
+
+    player->currentIndex = 0;
+    player->position.x = x;
+    player->position.y = y;
+}
+
+void initialize(Type Types[], Move **Moves, int *moveCount, Pokemon **Pokemons,
+                int *pokemonCount, Player *Player1, Player *Player2)
+{
+    srand(time(NULL));
+
+    initializeTypes(Types);
+    *Moves = initializeMoves(Types, moveCount);
+    *Pokemons = initializePokemons(Types, *Moves, *moveCount, pokemonCount);
+
+    initializePlayer(Player1, "Player1", *Pokemons, *pokemonCount, 0, 4);
+    initializePlayer(Player2, "Player2", *Pokemons, *pokemonCount, 9, 4);
 }
