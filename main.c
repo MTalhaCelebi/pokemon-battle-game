@@ -13,13 +13,9 @@ int main(void)
     Player Player2;
 
     initialize(Types, &Moves, &moveCount, &Pokemons, &pokemonCount, &Player1, &Player2);
-
-    /* TEST: remove before commit */
-    for (int i = 0; i < TEAM_SIZE; i++) {
-        printf("%s - %s\n", Player1.Pokemons[i].name, Player2.Pokemons[i].name);
-    }
+    game(&Player1, &Player2);
 
     free(Pokemons);
-    free(Moves); // will be moved to freeMemory later 
+    free(Moves); /* will be moved to freeMemory later */
     return 0;
 }

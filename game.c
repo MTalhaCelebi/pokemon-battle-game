@@ -383,3 +383,38 @@ void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber)
     /* 3. attacks */
     applyDamage(Player1, Player2, action1, move1, action2, move2, log->summary);
 }
+/* Plays rounds until one player has no Pokemon left, then prints the history */
+void game(Player *Player1, Player *Player2)
+{
+    RoundLog *history = NULL;
+    RoundLog *temp;
+    int roundCount = 0;
+
+    while (countAvailable(Player1) > 0 && countAvailable(Player2) > 0) {
+        /* make the history one element larger */
+        temp = realloc(history, (roundCount + 1) * sizeof(RoundLog));
+        if (temp == NULL) {
+            printf("Error: memory allocation failed for battle history.\n");
+            free(history);
+            exit(1);
+        }
+        history = temp;
+
+        playRound(Player1, Player2, &history[roundCount], roundCount + 1);
+        roundCount++;
+    }
+
+    printf("\n========== GAME OVER ==========\n");
+    if (countAvailable(Player1) > 0) {
+        printf("Winner: %s\n", Player1->name);
+    } else {
+        printf("Winner: %s\n", Player2->name);
+    }
+
+    printf("\n---------- BATTLE HISTORY ----------\n");
+    for (int i = 0; i < roundCount; i++) {
+        printf("Round %d: %s\n", history[i].roundNumber, history[i].summary);
+    }
+
+    free(history);
+}
