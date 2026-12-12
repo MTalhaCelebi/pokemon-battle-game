@@ -178,4 +178,134 @@ Position askTarget(Player *player, Player *opponent)
             }
         }
     }
+}/* Adds text to the summary only if it fits */
+void addToSummary(char summary[], char text[])
+{
+    if (strlen(summary) + strlen(text) < SUMMARY_LEN) {
+        strcat(summary, text);
+    }
+}
+
+/* Moves the player unless the opponent already stands on the target cell */
+void moveTo(Player *player, Player *opponent, Position target, char summary[])
+{
+    char text[100];
+    char *name = player->Pokemons[player->currentIndex].name;
+
+    if (target.x == opponent->position.x && target.y == opponent->position.y) {
+        printf("%s could not move, (%d,%d) is occupied.\n", name, target.x, target.y);
+        sprintf(text, "%s could not move. ", name);
+    } else {
+        player->position = target;
+        printf("%s moved to (%d,%d).\n", name, target.x, target.y);
+        sprintf(text, "%s moved to (%d,%d). ", name, target.x, target.y);
+    }
+    addToSummary(summary, text);
+}
+
+/* Multiplier of an attacking type against a defending type */
+float findMultiplier(Type attackType, Type defendType)
+{
+    for (int i = 0; i < EFFECT_COUNT; i++) {
+        if (strcmp(attackType.effects[i].defName, defendType.name) == 0) {
+            return attackType.effects[i].multiplier;
+        }
+    }
+    return 1.0f;
+}
+
+/* damage = power * attack / defense * typeEffect1 * typeEffect2 * STAB */
+int calculateDamage(Pokemon attacker, Pokemon defender, Move move)
+{
+    float atk;
+    float def;
+    float stab = 1.0f;
+
+    if (move.category == PHYSICAL) {
+        atk = attacker.attack;
+        def = defender.defense;
+    } else {
+        atk = attacker.spAtk;
+        def = defender.spDef;
+    }
+
+    float effect1 = findMultiplier(move.type, defender.types[0]);
+    float effect2 = findMultiplier(move.type, defender.types[1]);
+
+    if (strcmp(move.type.name, attacker.types[0].name) == 0 ||
+        strcmp(move.type.name, attacker.types[1].name) == 0) {
+        stab = 1.5f;
+    }
+
+    return (int)(move.power * atk / def * effect1 * effect2 * stab);
+}
+
+/* After a faint, the next Pokemon with HP greater than 0 becomes the current one */
+void nextAvailablePokemon(Player *player)
+{
+    for (int i = 0; i < TEAM_SIZE; i++) {
+        if (player->Pokemons[i].currentHP > 0) {
+            player->currentIndex = i;
+            printf("%s sends out %s!\n", player->name, player->Pokemons[i].name);
+            return;
+        }
+    }
+}
+
+/* One attack. Returns 1 if the defender's Pokemon fainted, otherwise 0 */
+int attack(Player *attacker, Player *defender, int moveIndex, char summary[])
+{
+    char text[100];
+    Pokemon a = attacker->Pokemons[attacker->currentIndex];
+    Move move = a.moves[moveIndex];
+    int d = defender->currentIndex;
+    int distance = calculateDistance(attacker->position, defender->position);
+
+    if (distance > move.range) {
+        printf("%s is out of range! (distance %d, range %d)\n", move.name, distance, move.range);
+        sprintf(text, "%s missed (out of range). ", move.name);
+        addToSummary(summary, text);
+        return 0;
+    }
+
+    int damage = calculateDamage(a, defender->Pokemons[d], move);
+    defender->Pokemons[d].currentHP -= damage;
+    printf("%s used %s (%d damage)\n", a.name, move.name, damage);
+    sprintf(text, "%s used %s (%d damage). ", a.name, move.name, damage);
+    addToSummary(summary, text);
+
+    if (defender->Pokemons[d].currentHP <= 0) {
+        defender->Pokemons[d].currentHP = 0;
+        printf("%s fainted!\n", defender->Pokemons[d].name);
+        sprintf(text, "%s fainted. ", defender->Pokemons[d].name);
+        addToSummary(summary, text);
+        nextAvailablePokemon(defender);
+        return 1;
+    }
+    return 0;
+}
+
+/* Attacks of a round. The faster Pokemon attacks first (Player1 if speeds are equal) */
+void applyDamage(Player *Player1, Player *Player2, int action1, int move1,
+                 int action2, int move2, char summary[])
+{
+    int speed1 = Player1->Pokemons[Player1->currentIndex].speed;
+    int speed2 = Player2->Pokemons[Player2->currentIndex].speed;
+    int fainted = 0;
+
+    if (speed1 >= speed2) {
+        if (action1 == ATTACK) {
+            fainted = attack(Player1, Player2, move1, summary);
+        }
+        if (action2 == ATTACK && fainted == 0) {
+            attack(Player2, Player1, move2, summary);
+        }
+    } else {
+        if (action2 == ATTACK) {
+            fainted = attack(Player2, Player1, move2, summary);
+        }
+        if (action1 == ATTACK && fainted == 0) {
+            attack(Player1, Player2, move1, summary);
+        }
+    }
 }
