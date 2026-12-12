@@ -15,7 +15,6 @@ int main(void)
     initialize(Types, &Moves, &moveCount, &Pokemons, &pokemonCount, &Player1, &Player2);
     game(&Player1, &Player2);
 
-    free(Pokemons);
-    free(Moves); /* will be moved to freeMemory later */
+    freeMemory(Moves, Pokemons);
     return 0;
 }

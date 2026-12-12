@@ -101,6 +101,7 @@ int attack(Player *attacker, Player *defender, int moveIndex, char summary[]);
 void applyDamage(Player *Player1, Player *Player2, int action1, int move1,
                  int action2, int move2, char summary[]);
 void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber);
-
+void game(Player *Player1, Player *Player2);
+void freeMemory(Move *Moves, Pokemon *Pokemons);
 #endif
 
