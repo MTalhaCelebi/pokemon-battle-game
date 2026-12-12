@@ -78,4 +78,104 @@ int readNumber(int min, int max)
         }
         printf("Invalid input. Please enter a number between %d and %d: ", min, max);
     }
+}/* Number of Pokemons of the player whose currentHP is greater than 0 */
+int countAvailable(Player *player)
+{
+    int count = 0;
+    for (int i = 0; i < TEAM_SIZE; i++) {
+        if (player->Pokemons[i].currentHP > 0) {
+            count++;
+        }
+    }
+    return count;
+}
+
+/* Shows the main menu and returns ATTACK, CHANGE or MOVE */
+int askAction(Player *player)
+{
+    int action;
+
+    printf("%s (%s), choose your action:\n", player->name,
+           player->Pokemons[player->currentIndex].name);
+    printf("1 - Attack\n2 - Change Pokemon\n3 - Move\n");
+    printf("Your choice: ");
+
+    while (1) {
+        action = readNumber(1, 3);
+        if (action == CHANGE && countAvailable(player) < 2) {
+            printf("No other Pokemon is available. Please choose again: ");
+        } else {
+            return action;
+        }
+    }
+}
+
+/* Lists the moves of the current Pokemon and returns the selected index (0-3) */
+int askMove(Player *player)
+{
+    Pokemon p = player->Pokemons[player->currentIndex];
+
+    printf("%s, choose a move for %s:\n", player->name, p.name);
+    for (int i = 0; i < MOVE_COUNT_PER_POKEMON; i++) {
+        printf("%d - %s (range %d)\n", i + 1, p.moves[i].name, p.moves[i].range);
+    }
+    printf("Please select a move: ");
+    return readNumber(1, MOVE_COUNT_PER_POKEMON) - 1;
+}
+
+/* Lists the available Pokemons and returns the selected index (0-5) */
+int askSwitch(Player *player)
+{
+    int choice;
+
+    printf("%s, available Pokemons:\n", player->name);
+    for (int i = 0; i < TEAM_SIZE; i++) {
+        if (player->Pokemons[i].currentHP > 0 && i != player->currentIndex) {
+            printf("%d - %s (HP %d/%d)\n", i + 1, player->Pokemons[i].name,
+                   player->Pokemons[i].currentHP, player->Pokemons[i].maxHP);
+        }
+    }
+    printf("Please select a Pokemon to switch: ");
+
+    while (1) {
+        choice = readNumber(1, TEAM_SIZE) - 1;
+        if (player->Pokemons[choice].currentHP > 0 && choice != player->currentIndex) {
+            return choice;
+        }
+        printf("This Pokemon cannot be selected. Please choose again: ");
+    }
+}
+
+/* Asks for a target cell until a valid one is entered */
+Position askTarget(Player *player, Player *opponent)
+{
+    Position target;
+    int result;
+    int distance;
+
+    while (1) {
+        printf("%s, please enter target x and y: ", player->name);
+        result = scanf("%d %d", &target.x, &target.y);
+        if (result == EOF) {
+            printf("\nInput ended.\n");
+            exit(1);
+        }
+        clearInput();
+
+        if (result != 2) {
+            printf("Invalid input. Please enter two numbers.\n");
+        } else if (target.x < 0 || target.x >= BOARD_SIZE ||
+                   target.y < 0 || target.y >= BOARD_SIZE) {
+            printf("The target cell is outside the board.\n");
+        } else if (target.x == opponent->position.x && target.y == opponent->position.y) {
+            printf("The target cell is occupied by the opponent.\n");
+        } else {
+            distance = calculateDistance(player->position, target);
+            if (distance < 1 || distance > 3) {
+                printf("The distance must be between 1 and 3 (it is %d).\n", distance);
+            } else {
+                return target;
+            }
+        }
+    }
 }
