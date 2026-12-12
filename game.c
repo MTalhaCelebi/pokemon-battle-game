@@ -308,4 +308,78 @@ void applyDamage(Player *Player1, Player *Player2, int action1, int move1,
             attack(Player1, Player2, move1, summary);
         }
     }
+}/* One round: take the inputs, then apply switches, moves and attacks */
+void playRound(Player *Player1, Player *Player2, RoundLog *log, int roundNumber)
+{
+    int action1, action2;
+    int move1 = 0, move2 = 0;
+    int switch1 = 0, switch2 = 0;
+    Position target1 = Player1->position;
+    Position target2 = Player2->position;
+    char text[100];
+
+    log->roundNumber = roundNumber;
+    log->summary[0] = '\0';
+
+    printf("\n========== ROUND %d ==========\n", roundNumber);
+    printBoard(Player1, Player2);
+
+    /* main menu for both players */
+    action1 = askAction(Player1);
+    action2 = askAction(Player2);
+
+    /* following questions */
+    if (action1 == ATTACK) {
+        move1 = askMove(Player1);
+    } else if (action1 == CHANGE) {
+        switch1 = askSwitch(Player1);
+    } else {
+        target1 = askTarget(Player1, Player2);
+    }
+
+    if (action2 == ATTACK) {
+        move2 = askMove(Player2);
+    } else if (action2 == CHANGE) {
+        switch2 = askSwitch(Player2);
+    } else {
+        target2 = askTarget(Player2, Player1);
+    }
+
+    printf("\n");
+
+    /* 1. switches */
+    if (action1 == CHANGE) {
+        Player1->currentIndex = switch1;
+        printf("Player1 switched to %s.\n", Player1->Pokemons[switch1].name);
+        sprintf(text, "Player1 switched to %s. ", Player1->Pokemons[switch1].name);
+        addToSummary(log->summary, text);
+    }
+    if (action2 == CHANGE) {
+        Player2->currentIndex = switch2;
+        printf("Player2 switched to %s.\n", Player2->Pokemons[switch2].name);
+        sprintf(text, "Player2 switched to %s. ", Player2->Pokemons[switch2].name);
+        addToSummary(log->summary, text);
+    }
+
+    /* 2. moves, faster Pokemon first */
+    int speed1 = Player1->Pokemons[Player1->currentIndex].speed;
+    int speed2 = Player2->Pokemons[Player2->currentIndex].speed;
+    if (speed1 >= speed2) {
+        if (action1 == MOVE) {
+            moveTo(Player1, Player2, target1, log->summary);
+        }
+        if (action2 == MOVE) {
+            moveTo(Player2, Player1, target2, log->summary);
+        }
+    } else {
+        if (action2 == MOVE) {
+            moveTo(Player2, Player1, target2, log->summary);
+        }
+        if (action1 == MOVE) {
+            moveTo(Player1, Player2, target1, log->summary);
+        }
+    }
+
+    /* 3. attacks */
+    applyDamage(Player1, Player2, action1, move1, action2, move2, log->summary);
 }
